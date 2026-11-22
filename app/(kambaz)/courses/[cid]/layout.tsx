@@ -8,6 +8,7 @@ import Breadcrumb from "./Breadcrumb";
 import { useCoursesStore } from "../../store/coursesStore";
 import { useEnrollmentsStore, isEnrolled } from "../../store/enrollmentsStore";
 import { useAccountContext } from "../../account/AccountContext";
+import * as client from "../client";
 
 export default function CoursesLayout({
   children,
@@ -17,13 +18,37 @@ export default function CoursesLayout({
   const { cid } = useParams();
   const courseId = typeof cid === "string" ? cid : "";
   const courses = useCoursesStore((state) => state.courses);
+  const setCourses = useCoursesStore((state) => state.setCourses);
   const course = courses.find((c) => c._id === courseId);
   const [showCourseNav, setShowCourseNav] = useState(true);
   const { currentUser } = useAccountContext();
   const enrollments = useEnrollmentsStore((state) => state.enrollments);
+  const setEnrollments = useEnrollmentsStore((state) => state.setEnrollments);
+  const [enrollmentsLoaded, setEnrollmentsLoaded] = useState(false);
   const blocked =
-    !!currentUser && !isEnrolled(enrollments, currentUser._id, courseId);
+    !!currentUser &&
+    enrollmentsLoaded &&
+    !isEnrolled(enrollments, currentUser._id, courseId);
   const router = useRouter();
+
+  useEffect(() => {
+    const load = async () => {
+      if (!course) {
+        setCourses(await client.fetchAllCourses());
+      }
+    };
+    load();
+  }, [courseId]);
+
+  useEffect(() => {
+    const load = async () => {
+      if (currentUser) {
+        setEnrollments(await client.fetchAllEnrollments());
+        setEnrollmentsLoaded(true);
+      }
+    };
+    load();
+  }, [currentUser, courseId]);
 
   useEffect(() => {
     if (blocked) {

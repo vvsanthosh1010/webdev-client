@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import {
@@ -8,6 +8,7 @@ import {
   type Assignment,
 } from "../../../../store/assignmentsStore";
 import { useAccountContext } from "../../../../account/AccountContext";
+import * as client from "../../../client";
 
 export default function AssignmentEditor() {
   const { cid, aid } = useParams<{ cid: string; aid: string }>();
@@ -15,6 +16,7 @@ export default function AssignmentEditor() {
   const existing = useAssignmentsStore((state) =>
     state.assignments.find((a) => a._id === aid),
   );
+  const setAssignments = useAssignmentsStore((state) => state.setAssignments);
   const addAssignment = useAssignmentsStore((state) => state.addAssignment);
   const updateAssignment = useAssignmentsStore((state) => state.updateAssignment);
   const [assignment, setAssignment] = useState<Assignment>(
@@ -23,11 +25,37 @@ export default function AssignmentEditor() {
   const { currentUser } = useAccountContext();
   const canEdit = currentUser?.role !== "STUDENT";
   const router = useRouter();
-  const save = () => {
+
+  useEffect(() => {
+    const load = async () => {
+      if (!isNew && !existing) {
+        setAssignments(await client.findAssignmentsForCourse(cid));
+      }
+    };
+    load();
+  }, [cid, aid]);
+
+  useEffect(() => {
+    if (existing) {
+      setAssignment(existing);
+    }
+  }, [existing]);
+
+  const onAddAssignment = async () => {
+    const created = await client.createAssignmentForCourse(cid, assignment);
+    addAssignment(created);
+  };
+
+  const onUpdateAssignment = async () => {
+    const saved = await client.updateAssignment(assignment);
+    updateAssignment(saved);
+  };
+
+  const save = async () => {
     if (isNew) {
-      addAssignment({ ...assignment, course: cid });
+      await onAddAssignment();
     } else {
-      updateAssignment(assignment);
+      await onUpdateAssignment();
     }
     router.push(`/courses/${cid}/assignments`);
   };

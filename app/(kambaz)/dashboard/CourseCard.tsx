@@ -1,20 +1,21 @@
 import Link from "next/link";
 import Image from "next/image";
-import { useCoursesStore, type Course } from "../store/coursesStore";
+import { type Course } from "../store/coursesStore";
 import { useEnrollmentsStore, isEnrolled } from "../store/enrollmentsStore";
 import { useAccountContext } from "../account/AccountContext";
 
 export default function CourseCard({
   course,
   onEdit,
+  onDelete,
+  onToggleEnrollment,
 }: {
   course: Course;
   onEdit: () => void;
+  onDelete: () => void;
+  onToggleEnrollment: (enrolled: boolean) => void;
 }) {
-  const deleteCourse = useCoursesStore((state) => state.deleteCourse);
   const enrollments = useEnrollmentsStore((state) => state.enrollments);
-  const enroll = useEnrollmentsStore((state) => state.enroll);
-  const unenroll = useEnrollmentsStore((state) => state.unenroll);
   const { currentUser } = useAccountContext();
   const enrolled = currentUser
     ? isEnrolled(enrollments, currentUser._id, course._id)
@@ -62,7 +63,7 @@ export default function CourseCard({
             className="ms-2 inline-flex items-center rounded bg-red-600 px-3 py-1.5 text-sm font-medium text-white"
             onClick={(event) => {
               event.preventDefault();
-              deleteCourse(course._id);
+              onDelete();
             }}
           >
             Delete
@@ -75,11 +76,7 @@ export default function CourseCard({
               }`}
               onClick={(event) => {
                 event.preventDefault();
-                if (enrolled) {
-                  unenroll(currentUser._id, course._id);
-                } else {
-                  enroll(currentUser._id, course._id);
-                }
+                onToggleEnrollment(enrolled);
               }}
             >
               {enrolled ? "Unenroll" : "Enroll"}
