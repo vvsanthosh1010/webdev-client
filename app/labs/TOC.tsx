@@ -8,9 +8,12 @@ const LINKS = [
   { href: "/labs/lab2", id: "wd-lab2-link", label: "Lab 2", match: (p: string) => p.startsWith("/labs/lab2") },
   { href: "/labs/lab3", id: "wd-lab3-link", label: "Lab 3", match: (p: string) => p.startsWith("/labs/lab3") },
   { href: "/labs/lab4", id: "wd-lab4-link", label: "Lab 4", match: (p: string) => p.startsWith("/labs/lab4") },
+  { href: "/labs/lab5", id: "wd-lab5-link", label: "Lab 5", match: (p: string) => p.startsWith("/labs/lab5") },
   { href: "/", id: "wd-kambaz-link", label: "Kambaz", match: () => false },
   { href: "https://kambaz.dev/book/ch3", id: "wd-ai-book-ch3-link", label: "Book Ch3", match: () => false },
 ] as const;
+
+const HTTP_SERVER = process.env.NEXT_PUBLIC_HTTP_SERVER;
 
 const activeStyle = {
   backgroundColor: "#2563eb",
@@ -45,6 +48,23 @@ export default function TOC() {
             </li>
           );
         })}
+        <li>
+          <a href="https://github.com/vvsanthosh1010/webdev-client" id="wd-github"
+            target="_blank" rel="noreferrer">
+            GitHub
+          </a>
+        </li>
+        <li>
+          <a href="https://github.com/vvsanthosh1010/webdev-server" id="wd-server-github"
+            target="_blank" rel="noreferrer">
+            Server GitHub
+          </a>
+        </li>
+        <li>
+          <a href={HTTP_SERVER} id="wd-server-root" target="_blank" rel="noreferrer">
+            Node Server
+          </a>
+        </li>
       </ul>
       <Link
         href="https://webdev-client.vercel.app/book/ch1"

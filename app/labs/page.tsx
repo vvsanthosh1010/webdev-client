@@ -35,6 +35,26 @@ export default function Labs() {
             GitHub Repository
           </a>
         </li>
+        <li>
+          <a
+            href="https://github.com/vvsanthosh1010/webdev-server"
+            id="wd-server-github"
+            target="_blank"
+            rel="noreferrer"
+          >
+            Server GitHub Repository
+          </a>
+        </li>
+        <li>
+          <a
+            href={process.env.NEXT_PUBLIC_HTTP_SERVER}
+            id="wd-server-root"
+            target="_blank"
+            rel="noreferrer"
+          >
+            Node Server
+          </a>
+        </li>
       </ul>
     </div>
   );
