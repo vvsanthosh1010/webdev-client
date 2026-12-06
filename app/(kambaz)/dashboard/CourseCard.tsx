@@ -1,25 +1,45 @@
 import Link from "next/link";
 import Image from "next/image";
-import { type Course } from "../store/coursesStore";
-import { useEnrollmentsStore, isEnrolled } from "../store/enrollmentsStore";
+import * as coursesClient from "../courses/client";
 import { useAccountContext } from "../account/AccountContext";
+import type { Course } from "../store/coursesStore";
 
 export default function CourseCard({
   course,
+  enrolledIds,
+  onChange,
   onEdit,
   onDelete,
-  onToggleEnrollment,
 }: {
   course: Course;
+  enrolledIds: string[];
+  onChange: () => Promise<void>;
   onEdit: () => void;
   onDelete: () => void;
-  onToggleEnrollment: (enrolled: boolean) => void;
 }) {
-  const enrollments = useEnrollmentsStore((state) => state.enrollments);
   const { currentUser } = useAccountContext();
   const enrolled = currentUser
-    ? isEnrolled(enrollments, currentUser._id, course._id)
-    : false;
+    ? enrolledIds.includes(course._id)
+    : null;
+
+  const onEnroll = async () => {
+    if (!currentUser || enrolled) return;
+    await coursesClient.enrollIntoCourse(
+      currentUser._id,
+      course._id,
+    );
+    await onChange();
+  };
+
+  const onUnenroll = async () => {
+    if (!currentUser || !enrolled) return;
+    await coursesClient.unenrollFromCourse(
+      currentUser._id,
+      course._id,
+    );
+    await onChange();
+  };
+
   return (
     <div className="wd-dashboard-course w-[300px] max-w-full overflow-hidden rounded-md border border-neutral-200 bg-white shadow-md">
       <Link
@@ -68,15 +88,20 @@ export default function CourseCard({
           >
             Delete
           </button>
-          {currentUser && (
+          {enrolled !== null && (
             <button
               type="button"
+              id="wd-enrollment-click"
               className={`mt-2 block rounded px-3 py-1.5 text-sm font-medium text-white ${
                 enrolled ? "wd-unenroll-course-click bg-red-600" : "wd-enroll-course-click bg-green-600"
               }`}
               onClick={(event) => {
                 event.preventDefault();
-                onToggleEnrollment(enrolled);
+                if (enrolled) {
+                  onUnenroll();
+                } else {
+                  onEnroll();
+                }
               }}
             >
               {enrolled ? "Unenroll" : "Enroll"}

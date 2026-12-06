@@ -8,9 +8,11 @@ import PeopleDetails from "./Details";
 export default function PeopleTable({
   users = [],
   fetchUsers,
+  onUnenroll,
 }: {
   users?: User[];
   fetchUsers?: () => void;
+  onUnenroll?: (userId: string) => void;
 }) {
   const [showDetails, setShowDetails] = useState(false);
   const [showUserId, setShowUserId] = useState<string | null>(null);
@@ -32,6 +34,7 @@ export default function PeopleTable({
             <th className="p-2">Role</th>
             <th className="p-2">Last Activity</th>
             <th className="p-2">Total Activity</th>
+            {onUnenroll && <th className="p-2"></th>}
           </tr>
         </thead>
         <tbody>
@@ -52,6 +55,17 @@ export default function PeopleTable({
               <td className="wd-role p-2">{user.role}</td>
               <td className="wd-last-activity p-2">{user.lastActivity}</td>
               <td className="wd-total-activity p-2">{user.totalActivity}</td>
+              {onUnenroll && (
+                <td className="p-2">
+                  <button
+                    type="button"
+                    className="wd-unenroll-person-click rounded bg-red-600 px-2 py-0.5 text-sm text-white"
+                    onClick={() => onUnenroll(user._id)}
+                  >
+                    Unenroll
+                  </button>
+                </td>
+              )}
             </tr>
           ))}
         </tbody>
