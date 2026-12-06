@@ -43,7 +43,7 @@ export default function Profile() {
       />
       <input
         id="wd-password"
-        value={profile.password}
+        value={profile.password ?? ""}
         onChange={(e) => setProfile({ ...profile, password: e.target.value })}
         placeholder="password"
         type="password"
@@ -64,7 +64,7 @@ export default function Profile() {
         className="mb-2 w-full rounded border border-neutral-300 px-3 py-2"
       />
       <input
-        value={profile.dob ?? ""}
+        value={profile.dob ? profile.dob.slice(0, 10) : ""}
         onChange={(e) => setProfile({ ...profile, dob: e.target.value })}
         type="date"
         id="wd-dob"
